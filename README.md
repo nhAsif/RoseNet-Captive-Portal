@@ -25,7 +25,6 @@ RoseNet Access Portal is a zero-daemon, low-flash voucher captive portal for Ope
 - [Configuration](#configuration)
 - [Admin API Endpoints](#admin-api-endpoints)
 - [Troubleshooting & Diagnostics](#troubleshooting--diagnostics)
-- [Legacy Go Backend](#legacy-go-backend)
 - [License](#license)
 
 ---
@@ -265,12 +264,6 @@ ucode /usr/libexec/rosenet/voucher.uc check aa:bb:cc:dd:ee:ff
 | Admin UI `:7891` returns `Connection refused` | OpenNDS `ndsRTR` blocking port `7891` | Ensure `list users_to_router 'allow tcp port 7891'` is in `/etc/config/opennds` and restart `opennds`. |
 | Portal page blank or shows `Bad or Missing ThemeSpec` | Missing/non-executable `/etc/opennds/theme_rosenet.sh` | Re-run `scripts/install.sh` or `chmod 755 /etc/opennds/theme_rosenet.sh`. |
 | Reboot loses active client sessions | Stale `custombinauth.sh` calling `exit` or missing `authlog.log` | Verify `/usr/lib/opennds/custombinauth.sh` matches `backend-ucode/opennds/custombinauth.sh` and `option binauth` is unset. |
-
----
-
-## Legacy Go Backend
-
-The legacy Go backend source in `backend/` is retained for reference only and is no longer built or installed by `scripts/install.sh` or CI releases.
 
 ---
 

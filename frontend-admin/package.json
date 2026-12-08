@@ -3,7 +3,7 @@
   "private": true,
   "version": "4.0.0",
   "type": "module",
-  "description": "RoseNet Access Portal admin dashboard (React 18 + Vite + Tailwind). Builds static files into ../frontend/admin served by the Go backend at /admin/.",
+  "description": "RoseNet Access Portal admin dashboard (React 18 + Vite + Tailwind). Builds static files into ../frontend/admin served at /admin/.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

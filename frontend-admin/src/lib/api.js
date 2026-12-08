@@ -1,4 +1,4 @@
-// Thin wrapper around the Go backend's /admin/* JSON API.
+// Thin wrapper around the /admin/* JSON API.
 // All requests are same-origin and rely on the session cookie set by /admin/login.
 
 function req(path, options = {}) {
