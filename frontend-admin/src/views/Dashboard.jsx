@@ -9,30 +9,34 @@ import {
   TrafficRadarChart,
 } from '../components/charts.jsx'
 
-function StatCard({ title, value, icon: Icon, trend, variant = 'brand' }) {
+function StatCard({ title, value, icon: Icon, trend, variant = 'brand', hero = false }) {
   const accentClasses = {
-    brand: 'bg-brand text-black',
-    purple: 'bg-purple text-white',
-    success: 'bg-success text-white',
+    brand: 'border-border-brand-subtle bg-brand-softer text-fg-brand',
+    purple: 'border-[#2dd4bf]/30 bg-[#2dd4bf]/15 text-[#0d9488] dark:text-[#2dd4bf]',
+    success: 'border-border-warning-subtle bg-warning-soft text-fg-warning',
   }
   return (
-    <Card className="h-full relative overflow-hidden">
-      <div className="flex items-start justify-between">
+    <Card hero={hero} className="relative h-full overflow-hidden">
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <div className="mb-2 text-[12px] font-bold uppercase tracking-wider text-body-subtle">
+          <div className="mb-2 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-body-subtle">
             {title}
           </div>
-          <div className="text-3xl font-black tracking-tight text-heading font-heading">
+          <div className="font-mono text-[30px] font-medium leading-none tracking-tight text-heading">
             {value}
           </div>
         </div>
-        <div className={`flex items-center justify-center rounded-none border-2 border-default p-3 shadow-xs ${accentClasses[variant] || accentClasses.brand}`}>
+        <div
+          className={`flex items-center justify-center rounded-xl border p-2.5 ${
+            accentClasses[variant] || accentClasses.brand
+          }`}
+        >
           <Icon className="h-5 w-5" />
         </div>
       </div>
       {trend != null && (
-        <div className="mt-4 inline-flex items-center gap-1 rounded-none border-2 border-success bg-success-soft px-2 py-0.5 text-xs font-bold text-fg-success shadow-2xs">
-          <TrendingUp className="h-3.5 w-3.5" />
+        <div className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-border-success-subtle bg-success-soft px-2.5 py-0.5 font-mono text-[11px] font-medium text-fg-success">
+          <TrendingUp className="h-3 w-3" />
           <span>{trend}</span>
         </div>
       )}
@@ -63,16 +67,25 @@ export default function Dashboard({ onUnauthorized }) {
     }
   }, [onUnauthorized])
 
-  if (error) return <Card className="text-danger border-danger-subtle bg-danger-soft">{error}</Card>
-  if (!stats) return <Card className="text-body-subtle">Loading dashboard stats…</Card>
+  if (error) {
+    return (
+      <Card className="border-border-danger bg-danger-soft text-fg-danger">
+        {error}
+      </Card>
+    )
+  }
+  if (!stats) {
+    return <Card className="font-mono text-sm text-body-subtle">Loading dashboard stats…</Card>
+  }
 
   const revenue = (stats.total_revenue || 0).toLocaleString()
   const topPlans = stats.top_plans || []
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-      <div className="lg:col-span-4 animate-fadeIn animate-stagger-1">
+    <div className="grid grid-cols-1 gap-[18px] lg:grid-cols-12">
+      <div className="lg:col-span-4 animate-fadeIn">
         <StatCard
+          hero
           title="Total Revenue"
           value={`${currency}${revenue}`}
           icon={DollarSign}
@@ -80,7 +93,7 @@ export default function Dashboard({ onUnauthorized }) {
           variant="brand"
         />
       </div>
-      <div className="lg:col-span-4 animate-fadeIn animate-stagger-2">
+      <div className="lg:col-span-4 animate-fadeIn">
         <StatCard
           title="Live Online Users"
           value={stats.live_users || 0}
@@ -88,7 +101,7 @@ export default function Dashboard({ onUnauthorized }) {
           variant="purple"
         />
       </div>
-      <div className="lg:col-span-4 animate-fadeIn animate-stagger-3">
+      <div className="lg:col-span-4 animate-fadeIn">
         <StatCard
           title="Active Vouchers"
           value={stats.active_vouchers || 0}
@@ -97,8 +110,8 @@ export default function Dashboard({ onUnauthorized }) {
         />
       </div>
 
-      <div className="lg:col-span-8 animate-fadeIn animate-stagger-4">
-        <Card className="h-full">
+      <div className="lg:col-span-8 animate-fadeIn">
+        <Card hero className="h-full">
           <CardTitle>Voucher Sales Statistics</CardTitle>
           <div className="h-64 sm:h-80">
             {stats.sales_stats && (
@@ -111,7 +124,7 @@ export default function Dashboard({ onUnauthorized }) {
         </Card>
       </div>
 
-      <div className="lg:col-span-4 animate-fadeIn animate-stagger-5">
+      <div className="lg:col-span-4 animate-fadeIn">
         <Card className="h-full">
           <CardTitle>Voucher Status</CardTitle>
           <div className="h-56">
@@ -126,29 +139,31 @@ export default function Dashboard({ onUnauthorized }) {
         </Card>
       </div>
 
-      <div className="lg:col-span-6 animate-fadeIn animate-stagger-6">
+      <div className="lg:col-span-6 animate-fadeIn">
         <Card className="h-full">
           <CardTitle>Top Selling Plans</CardTitle>
-          <ul className="space-y-3">
+          <ul className="space-y-2.5">
             {topPlans.length === 0 && (
-              <li className="rounded-none border-2 border-default bg-neutral-secondary-medium px-4 py-4 text-sm text-body-subtle text-center shadow-xs">
+              <li className="rounded-2xl border border-border-default bg-neutral-secondary-soft px-4 py-4 text-center font-mono text-xs text-body-subtle">
                 No plan sales data available.
               </li>
             )}
             {topPlans.map((plan) => (
               <li
                 key={plan.name}
-                className="flex items-center justify-between rounded-none border-2 border-default bg-neutral-primary px-4 py-3.5 text-sm shadow-xs transition-all hover:-translate-x-[2px] hover:-translate-y-[2px] hover:shadow-sm active:translate-x-[2px] active:translate-y-[2px] active:shadow-2xs duration-100"
+                className="flex items-center justify-between rounded-2xl border border-border-default bg-neutral-secondary-soft px-4 py-3 text-sm transition-colors hover:border-border-brand-subtle"
               >
-                <span className="text-heading font-bold">{plan.name}</span>
-                <span className="text-fg-brand-strong font-black">({plan.sales} sold)</span>
+                <span className="font-semibold text-heading">{plan.name}</span>
+                <span className="font-mono text-xs font-medium text-fg-brand">
+                  ({plan.sales} sold)
+                </span>
               </li>
             ))}
           </ul>
         </Card>
       </div>
 
-      <div className="lg:col-span-6 animate-fadeIn animate-stagger-6">
+      <div className="lg:col-span-6 animate-fadeIn">
         <Card className="h-full">
           <CardTitle>Traffic by Zone</CardTitle>
           <div className="h-56">

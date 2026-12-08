@@ -2,42 +2,46 @@ import { Menu, Search, Bell, Sun, Moon } from 'lucide-react'
 
 export default function Topbar({ onMenu, search, onSearch, theme, onToggleTheme }) {
   return (
-    <header className="sticky top-0 z-20 mb-6 flex items-center gap-3 rounded-none border-2 border-default bg-neutral-primary px-4 py-3.5 shadow-sm sm:gap-4 sm:px-6">
+    <header className="sticky top-0 z-20 mb-6 flex items-center gap-3 rounded-full border border-border-default bg-neutral-primary/90 px-4 py-2.5 backdrop-blur-md shadow-sm sm:gap-4 sm:px-5">
       <button
         onClick={onMenu}
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-none btn-icon-neobrutal bg-neutral-primary-soft text-body hover:bg-neutral-secondary-medium hover:text-heading lg:hidden"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border-default bg-neutral-secondary-soft text-body hover:text-heading lg:hidden"
         aria-label="Open menu"
       >
-        <Menu className="h-5 w-5" />
+        <Menu className="h-4 w-4" />
       </button>
 
       <div className="relative flex-1 sm:max-w-xs">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-body-subtle" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-body-subtle" />
         <input
           type="text"
           value={search}
           onChange={(e) => onSearch?.(e.target.value)}
           placeholder="Search vouchers, users..."
-          className="w-full rounded-none border-2 border-default bg-neutral-primary-soft py-2 pl-9 pr-3 text-sm text-heading shadow-xs outline-none transition-all duration-150 placeholder:text-body-subtle/50 hover:border-border-default-strong focus:border-brand focus:shadow-sm"
+          className="w-full rounded-full border border-border-default bg-neutral-secondary-soft py-1.5 pl-9 pr-3 text-[13px] text-heading shadow-inset outline-none transition-colors placeholder:text-body-subtle focus:border-border-brand"
         />
       </div>
 
-      <div className="ml-auto flex items-center gap-3 sm:gap-4">
+      <div className="ml-auto flex items-center gap-2.5 sm:gap-3">
         <button
           onClick={onToggleTheme}
-          className="flex h-9 w-9 items-center justify-center rounded-none btn-icon-neobrutal bg-neutral-primary-soft text-body hover:bg-neutral-secondary-medium hover:text-heading"
+          className="flex h-8 w-8 items-center justify-center rounded-full border border-border-default bg-neutral-secondary-soft text-body transition-colors hover:border-border-default-strong hover:text-heading"
           aria-label="Toggle theme"
         >
-          {theme === 'dark' ? <Sun className="h-[18px] w-[18px] text-brand" /> : <Moon className="h-[18px] w-[18px] text-black" />}
+          {theme === 'dark' ? (
+            <Sun className="h-4 w-4 text-fg-brand" />
+          ) : (
+            <Moon className="h-4 w-4 text-heading" />
+          )}
         </button>
         <button
-          className="relative flex h-9 w-9 items-center justify-center rounded-none btn-icon-neobrutal bg-neutral-primary-soft text-body hover:bg-neutral-secondary-medium hover:text-heading"
+          className="relative flex h-8 w-8 items-center justify-center rounded-full border border-border-default bg-neutral-secondary-soft text-body transition-colors hover:border-border-default-strong hover:text-heading"
           aria-label="Notifications"
         >
-          <Bell className="h-[18px] w-[18px]" />
-          <span className="absolute -top-1 -right-1 h-3 w-3 rounded-full border-2 border-default bg-danger animate-pulse" />
+          <Bell className="h-3.5 w-3.5" />
+          <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-brand ring-2 ring-neutral-primary" />
         </button>
-        <div className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-default bg-brand text-black font-heading font-bold text-sm shadow-xs hover:bg-brand-strong hover:-translate-y-[1px] transition-all duration-100 cursor-pointer">
+        <div className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-border-default bg-neutral-primary-medium font-mono text-[11px] font-medium text-heading transition-colors hover:border-border-brand-subtle">
           A
         </div>
       </div>

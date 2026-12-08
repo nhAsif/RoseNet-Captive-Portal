@@ -1,15 +1,12 @@
-// Small reusable, design-system styled primitives shared across views.
+// Reusable Bento UI primitives shared across all RoseNet Admin views.
 
-export function Card({ className = '', children, clickable, ...props }) {
-  const isClickable = clickable || !!props.onClick;
+export function Card({ className = '', children, clickable, hero = false, ...props }) {
+  const isClickable = clickable || !!props.onClick
   return (
     <div
-      className={`rounded-none border-2 border-border bg-neutral-primary-soft p-5 sm:p-6 transition-all duration-100 shadow-md
-        ${isClickable
-          ? 'cursor-pointer hover:-translate-x-[2px] hover:-translate-y-[2px] hover:shadow-lg active:translate-x-[2px] active:translate-y-[2px] active:shadow-xs'
-          : ''
-        }
-        ${className}`}
+      className={`bento-tile ${hero ? 'bento-tile-hero' : ''} p-5 sm:p-6 ${
+        isClickable ? 'cursor-pointer' : ''
+      } ${className}`}
       {...props}
     >
       {children}
@@ -20,11 +17,11 @@ export function Card({ className = '', children, clickable, ...props }) {
 export function CardTitle({ icon: Icon, children, className = '' }) {
   return (
     <h3
-      className={`mb-6 flex items-center gap-3 text-base md:text-xl font-bold text-heading ${className}`}
+      className={`mb-5 flex items-center gap-3 text-[15px] font-bold tracking-tight text-heading md:text-[17px] ${className}`}
     >
       {Icon && (
-        <div className="flex items-center justify-center border-2 border-default bg-brand p-1.5 text-black shadow-xs">
-          <Icon className="h-5 w-5" />
+        <div className="flex items-center justify-center rounded-xl border border-border-brand-subtle bg-brand-softer p-1.5 text-fg-brand">
+          <Icon className="h-4 w-4" />
         </div>
       )}
       {children}
@@ -35,16 +32,16 @@ export function CardTitle({ icon: Icon, children, className = '' }) {
 export function Button({
   className = '',
   children,
-  variant = 'brand', // brand, secondary, tertiary, success, danger, warning, dark, ghost
-  size = 'base', // xs, sm, base, lg, xl
+  variant = 'brand',
+  size = 'base',
   ...props
 }) {
   const sizeClasses = {
     xs: 'text-[12px] px-3 py-1.5',
-    sm: 'text-[14px] px-3 py-2',
-    base: 'text-[14px] px-4 py-2.5',
-    lg: 'text-[16px] px-5 py-3',
-    xl: 'text-[16px] px-6 py-3.5',
+    sm: 'text-[13px] px-3.5 py-2',
+    base: 'text-[13px] px-4 py-2',
+    lg: 'text-[15px] px-5 py-2.5',
+    xl: 'text-[15px] px-6 py-3',
   }
 
   const variantClasses = {
@@ -60,11 +57,9 @@ export function Button({
 
   return (
     <button
-      className={`btn-base select-none outline-none
-        ${sizeClasses[size] || sizeClasses.base}
-        ${variantClasses[variant] || variantClasses.brand}
-        ${className}
-      `}
+      className={`btn-base select-none outline-none ${
+        sizeClasses[size] || sizeClasses.base
+      } ${variantClasses[variant] || variantClasses.brand} ${className}`}
       {...props}
     >
       {children}
@@ -75,16 +70,13 @@ export function Button({
 export function Input({ className = '', error, success, ...props }) {
   return (
     <input
-      className={`w-full rounded-none border-2 bg-neutral-primary-soft px-3 py-2.5 text-sm text-heading shadow-xs outline-none transition-all duration-150 placeholder:text-body/50 hover:border-border-default-strong focus:outline-none
-        ${error
-          ? 'border-danger focus:border-danger focus:shadow-[3px_3px_0_0_var(--danger)]'
+      className={`w-full rounded-xl border bg-neutral-secondary-soft px-3.5 py-2.5 font-mono text-sm text-heading shadow-inset outline-none transition-all duration-150 placeholder:text-body-subtle focus:outline-none ${
+        error
+          ? 'border-danger focus:border-danger'
           : success
-          ? 'border-success focus:border-success focus:shadow-[3px_3px_0_0_var(--success)]'
-          : 'border-border-default focus:border-brand focus:shadow-sm'
-        }
-        disabled:bg-disabled disabled:text-fg-disabled disabled:cursor-not-allowed disabled:border-border-light disabled:shadow-none
-        ${className}
-      `}
+            ? 'border-success focus:border-success'
+            : 'border-border-default hover:border-border-default-strong focus:border-border-brand'
+      } disabled:cursor-not-allowed disabled:bg-neutral-tertiary disabled:text-fg-disabled ${className}`}
       {...props}
     />
   )
@@ -93,16 +85,13 @@ export function Input({ className = '', error, success, ...props }) {
 export function Select({ className = '', error, success, children, ...props }) {
   return (
     <select
-      className={`w-full rounded-none border-2 bg-neutral-primary-soft px-3 py-2.5 text-sm text-heading shadow-xs outline-none transition-all duration-150 hover:border-border-default-strong focus:outline-none
-        ${error
-          ? 'border-danger focus:border-danger focus:shadow-[3px_3px_0_0_var(--danger)]'
+      className={`w-full rounded-xl border bg-neutral-secondary-soft px-3.5 py-2.5 text-sm text-heading shadow-inset outline-none transition-all duration-150 focus:outline-none ${
+        error
+          ? 'border-danger focus:border-danger'
           : success
-          ? 'border-success focus:border-success focus:shadow-[3px_3px_0_0_var(--success)]'
-          : 'border-border-default focus:border-brand focus:shadow-sm'
-        }
-        disabled:bg-disabled disabled:text-fg-disabled disabled:cursor-not-allowed disabled:border-border-light disabled:shadow-none
-        ${className}
-      `}
+            ? 'border-success focus:border-success'
+            : 'border-border-default hover:border-border-default-strong focus:border-border-brand'
+      } disabled:cursor-not-allowed disabled:bg-neutral-tertiary disabled:text-fg-disabled ${className}`}
       {...props}
     >
       {children}
@@ -116,7 +105,7 @@ export function Field({ label, htmlFor, children, className = '' }) {
       {label && (
         <label
           htmlFor={htmlFor}
-          className="block text-sm font-semibold text-heading"
+          className="block font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-body"
         >
           {label}
         </label>
@@ -127,16 +116,19 @@ export function Field({ label, htmlFor, children, className = '' }) {
 }
 
 const chipStyles = {
-  active: 'bg-success-soft text-fg-success border-border-success shadow-2xs',
-  expired: 'bg-danger-soft text-fg-danger-strong border-border-danger shadow-2xs',
-  unused: 'bg-brand-softer text-black border-brand-strong shadow-2xs',
+  active: 'bg-success-soft text-fg-success border-border-success',
+  expired: 'bg-danger-soft text-fg-danger border-border-danger',
+  unused: 'bg-brand-softer text-fg-brand border-border-brand-subtle',
 }
 
 export function StatusChip({ status }) {
   const label = status.charAt(0).toUpperCase() + status.slice(1)
   return (
     <span
-      className={`inline-block rounded-none border-2 px-2.5 py-0.5 text-xs font-bold ${chipStyles[status] || 'bg-neutral-primary-soft border-border-default text-heading shadow-2xs'}`}
+      className={`inline-block rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium ${
+        chipStyles[status] ||
+        'border-border-default bg-neutral-primary-medium text-body'
+      }`}
     >
       {label}
     </span>

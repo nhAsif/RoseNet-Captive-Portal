@@ -12,20 +12,6 @@ import Zones from './views/Zones.jsx'
 import Reports from './views/Reports.jsx'
 import Settings from './views/Settings.jsx'
 
-// Decorative background grid (matches the neobrutalist system).
-function Backdrop() {
-  return (
-    <div
-      className="pointer-events-none absolute inset-0 z-0 opacity-5 dark:opacity-[0.02]"
-      style={{
-        backgroundSize: '32px 32px',
-        backgroundImage:
-          'linear-gradient(to right, #000000 1px, transparent 1px), linear-gradient(to bottom, #000000 1px, transparent 1px)',
-      }}
-    />
-  )
-}
-
 export default function App() {
   const [authed, setAuthed] = useState(null) // null = still checking
   const [view, setView] = useState('dashboard')
@@ -97,11 +83,16 @@ export default function App() {
 
   if (authed === null) {
     return (
-      <div className="grid h-full place-items-center bg-neutral-secondary-soft text-heading p-4">
-        <div className="w-full max-w-xs border-2 border-default bg-neutral-primary p-6 text-center shadow-md">
-          <div className="mb-4 font-heading text-lg font-bold">LOADING SYSTEM...</div>
-          <div className="h-6 w-full border-2 border-default bg-neutral-secondary p-1">
-            <div className="h-full bg-brand border border-default animate-pulse" style={{ width: '60%' }} />
+      <div className="grid h-full place-items-center bg-neutral-secondary-soft p-4 text-heading">
+        <div className="bento-tile w-full max-w-xs p-6 text-center">
+          <div className="mb-4 font-mono text-xs font-medium uppercase tracking-[0.14em] text-body">
+            LOADING SYSTEM...
+          </div>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-neutral-secondary-soft p-0.5">
+            <div
+              className="h-full rounded-full bg-brand animate-pulse"
+              style={{ width: '60%' }}
+            />
           </div>
         </div>
       </div>
@@ -120,8 +111,7 @@ export default function App() {
 
   return (
     <CurrencyContext.Provider value={{ currency, setCurrency }}>
-      <div className="relative flex h-full overflow-hidden">
-        <Backdrop />
+      <div className="relative flex h-full overflow-hidden bg-neutral-secondary-soft">
         <Sidebar
           view={view}
           onNavigate={navigate}
@@ -138,9 +128,9 @@ export default function App() {
               theme={theme}
               onToggleTheme={toggleTheme}
             />
-            <main className="flex-1">
+            <main className="mx-auto w-full max-w-[1320px] flex-1">
               {view === 'dashboard' && (
-                <Dashboard onUnauthorized={handleLogout} />
+                <Dashboard key={theme} onUnauthorized={handleLogout} />
               )}
               {view === 'vouchers' && (
                 <Vouchers onUnauthorized={handleLogout} search={search} />
