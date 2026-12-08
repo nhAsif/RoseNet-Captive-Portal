@@ -9,8 +9,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  frontend:
-    name: Build admin frontend
+  build:
+    name: Build universal RoseNet release
     runs-on: ubuntu-latest
     steps:
     - name: Checkout code
@@ -24,8 +24,7 @@ jobs:
         cache-dependency-path: frontend-admin/package-lock.json
 
     # Source lives in frontend-admin/; the build emits static files into
-    # frontend/admin/ (git-ignored). Built once here and shared with every
-    # matrix arch below via an artifact so we don't rebuild it N times.
+    # frontend/admin/ (git-ignored).
     - name: Install and build admin frontend
       run: |
         cd frontend-admin
@@ -33,91 +32,43 @@ jobs:
         npm run build
       shell: bash
 
-    - name: Upload admin build
-      uses: actions/upload-artifact@v4
-      with:
-        name: admin-frontend
-        path: frontend/admin
-        if-no-files-found: error
-        retention-days: 1
-
-  build:
-    name: Build for ${{ matrix.os }}-${{ matrix.arch }}
-    needs: frontend
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        os: [linux]
-        arch: [amd64, arm64]
-        include:
-          - os: linux
-            arch: arm # For 32-bit ARM Linux
-          - os: linux
-            arch: mipsle # For ramips
-
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-
-    # Restore the compiled admin dashboard into frontend/admin/ so the release
-    # archive's `cp -r frontend` picks it up.
-    - name: Download admin frontend
-      uses: actions/download-artifact@v4
-      with:
-        name: admin-frontend
-        path: frontend/admin
-
-    - name: Set up Go
-      uses: actions/setup-go@v5
-      with:
-        go-version: '1.22' # Use a recent Go version
-
-    - name: Install UPX
+    - name: Validate shell scripts
       run: |
-        sudo apt-get update
-        sudo apt-get install -y upx-ucl
+        sh -n scripts/install.sh
+        sh -n backend-ucode/opennds/theme_rosenet.sh
+        sh -n backend-ucode/opennds/custombinauth.sh
       shell: bash
 
-    - name: Build backend
+    - name: Create release archives and checksums
       run: |
-        cd backend
-        BINARY_NAME="voucher_server"
-        GOOS=${{ matrix.os }} GOARCH=${{ matrix.arch }} go build -ldflags="-s -w" -o $BINARY_NAME .
-        mv $BINARY_NAME ../ # Move to root of workspace
-      shell: bash
+        RELEASE_NAME="RoseNet-Portal"
 
-    - name: Compress binary with UPX
-      run: |
-        upx --best --lzma voucher_server
-      shell: bash
-
-    - name: Create release archive and checksum
-      run: |
-        RELEASE_NAME="RoseNet-Portal-${{ matrix.os }}-${{ matrix.arch }}"
-
-        # Create a temporary directory to stage files
-        mkdir -p "${RELEASE_NAME}"
-        cp "voucher_server" "${RELEASE_NAME}/"
+        mkdir -p "${RELEASE_NAME}/opennds" "${RELEASE_NAME}/scripts"
+        cp -r backend-ucode "${RELEASE_NAME}/"
         cp -r frontend "${RELEASE_NAME}/"
-        cp opennds/opennds.conf "${RELEASE_NAME}/"
-        cp LICENSE "${RELEASE_NAME}/"
-        cp -r scripts "${RELEASE_NAME}/"
+        cp opennds/opennds.conf "${RELEASE_NAME}/opennds/"
+        cp scripts/install.sh "${RELEASE_NAME}/scripts/"
+        cp LICENSE README.md "${RELEASE_NAME}/"
 
-        ARCHIVE_NAME="${RELEASE_NAME}.zip"
-        zip -r "${ARCHIVE_NAME}" "${RELEASE_NAME}"
+        tar -czf "${RELEASE_NAME}.tar.gz" "${RELEASE_NAME}"
+        zip -r "${RELEASE_NAME}.zip" "${RELEASE_NAME}"
 
-        # Generate SHA256 checksum
-        sha256sum "${ARCHIVE_NAME}" > "${ARCHIVE_NAME}.sha256"
+        sha256sum "${RELEASE_NAME}.tar.gz" > "${RELEASE_NAME}.tar.gz.sha256"
+        sha256sum "${RELEASE_NAME}.zip" > "${RELEASE_NAME}.zip.sha256"
 
-        rm -rf "${RELEASE_NAME}" # Clean up temporary directory
+        rm -rf "${RELEASE_NAME}"
       shell: bash
 
     - name: Upload artifact
       uses: actions/upload-artifact@v4
       with:
-        name: ${{ matrix.os }}-${{ matrix.arch }}
+        name: RoseNet-Portal
         path: |
-          RoseNet-Portal-${{ matrix.os }}-${{ matrix.arch }}.*
+          RoseNet-Portal.tar.gz
+          RoseNet-Portal.tar.gz.sha256
+          RoseNet-Portal.zip
+          RoseNet-Portal.zip.sha256
+        if-no-files-found: error
 
   release:
     name: Create GitHub Release
@@ -128,19 +79,19 @@ jobs:
       contents: write
 
     steps:
-    - name: Download all build artifacts
+    - name: Download release artifacts
       uses: actions/download-artifact@v4
       with:
+        name: RoseNet-Portal
         path: artifacts
-        pattern: linux-* # Only the per-arch release archives, not admin-frontend
 
     - name: List downloaded artifacts
-      run: ls -R artifacts
+      run: ls -la artifacts
 
     - name: Create Release
       uses: softprops/action-gh-release@v1
       with:
-        files: artifacts/**/*
+        files: artifacts/*
         generate_release_notes: true
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

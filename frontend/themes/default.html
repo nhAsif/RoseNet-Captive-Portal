@@ -313,77 +313,21 @@
       <h2 class="card-title">Welcome</h2>
       <p class="card-subtitle">Enter your voucher code to connect to the internet.</p>
       
-      <form id="voucherForm">
+      <form id="voucherForm" action="/opennds_preauth/" method="get">
+        <input type="hidden" name="fas" value="{{FAS}}">
+        <input type="hidden" name="submitted" value="1">
         <div class="input-wrapper">
-          <input type="text" id="voucherCode" placeholder="Your Voucher Code" class="input-field" required autocomplete="off" spellcheck="false" autofocus>
+          <input type="text" name="voucher" id="voucherCode" value="{{VOUCHER}}" placeholder="Your Voucher Code" class="input-field" required autocomplete="off" spellcheck="false" autofocus>
         </div>
         <button type="submit" class="btn-submit">Connect</button>
       </form>
       
-      <p id="errorMessage" class="message error-message"></p>
-      <p id="successMessage" class="message success-message"></p>
+      <p id="errorMessage" class="message error-message">{{ERROR_MSG}}</p>
     </main>
   </div>
 
   <footer>
     Secure Protocol V3.0
   </footer>
-
-  <script>
-    // Client info injected server-side by Go backend via FAS
-    const clientIP = '{{CLIENT_IP}}';
-    const clientMAC = '{{CLIENT_MAC}}';
-    const authURL = '{{AUTH_URL}}';
-
-    document.getElementById('voucherForm').addEventListener('submit', async function(event) {
-      event.preventDefault();
-      const voucherCode = document.getElementById('voucherCode').value.trim();
-      const errorMessage = document.getElementById('errorMessage');
-      const successMessage = document.getElementById('successMessage');
-      const btn = event.target.querySelector('button');
-      
-      errorMessage.textContent = '';
-      successMessage.textContent = '';
-      btn.disabled = true;
-      btn.textContent = 'Connecting...';
-
-      if (!clientIP || !clientMAC || !authURL) {
-        errorMessage.textContent = 'Required information is missing. Please reconnect to WiFi.';
-        btn.disabled = false;
-        btn.textContent = 'Connect';
-        return;
-      }
-      try {
-        const response = await fetch(`/binauth-stage?voucher=${voucherCode}&ip=${clientIP}&mac=${clientMAC}`);
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'Unknown error');
-        
-        successMessage.textContent = `Success! Access for ${data.duration} minutes. Redirecting...`;
-        btn.textContent = 'Connected';
-
-        // Redirect to OpenNDS auth endpoint (pre-computed with rhid)
-        setTimeout(() => {
-          window.location.href = authURL;
-        }, 1200);
-      } catch (error) {
-        errorMessage.textContent = `Error: ${error.message}`;
-        btn.disabled = false;
-        btn.textContent = 'Connect';
-      }
-    });
-
-    // Auto-check for existing sessions (re-auth without voucher entry)
-    (async function() {
-      if (clientMAC && authURL) {
-        try {
-          const resp = await fetch(`/binauth-check?mac=${clientMAC}`);
-          if (resp.ok) {
-            // Already has active session — redirect straight through
-            window.location.href = authURL;
-          }
-        } catch (e) {}
-      }
-    })();
-  </script>
 </body>
 </html>

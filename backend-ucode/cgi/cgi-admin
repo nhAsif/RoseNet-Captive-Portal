@@ -1,0 +1,15 @@
+#!/usr/bin/ucode
+/**
+ * Plain CGI wrapper for uhttpd without uhttpd-mod-ucode.
+ * Installed to /www/voucher/cgi-bin/admin when CGI fallback is active.
+ */
+
+import * as fs from 'fs';
+
+const scriptDir = fs.dirname(sourcepath(0));
+const libDir = fs.stat('/usr/libexec/rosenet')
+	? '/usr/libexec/rosenet'
+	: (scriptDir + '/../lib');
+
+unshift(REQUIRE_SEARCH_PATH, libDir + '/*.uc');
+require('admin_api').handleCGI();
