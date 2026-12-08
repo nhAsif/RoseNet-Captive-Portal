@@ -78,12 +78,45 @@ chmod +x /etc/init.d/voucher
 /etc/init.d/voucher restart
 echo "Voucher server started."
 
+# ── Package Manager Helpers (OpenWrt 25+ apk / legacy opkg) ──────────────────
+if command -v apk >/dev/null 2>&1; then
+    PKG_MGR="apk"
+elif command -v opkg >/dev/null 2>&1; then
+    PKG_MGR="opkg"
+else
+    PKG_MGR=""
+fi
+
+pkg_update() {
+    case "$PKG_MGR" in
+        apk)  apk update ;;
+        opkg) opkg update ;;
+        *)    return 1 ;;
+    esac
+}
+
+pkg_install() {
+    case "$PKG_MGR" in
+        apk)  apk add "$@" ;;
+        opkg) opkg install "$@" ;;
+        *)    return 1 ;;
+    esac
+}
+
+pkg_remove() {
+    case "$PKG_MGR" in
+        apk)  apk del "$@" ;;
+        opkg) opkg remove "$@" ;;
+        *)    return 1 ;;
+    esac
+}
+
 # ── 4. Remove NoDogSplash if present ──────────────────────────────────────────
 if [ -f /etc/init.d/nodogsplash ]; then
     echo "Removing NoDogSplash..."
     /etc/init.d/nodogsplash stop 2>/dev/null
     /etc/init.d/nodogsplash disable 2>/dev/null
-    opkg remove nodogsplash 2>/dev/null
+    pkg_remove nodogsplash 2>/dev/null
     rm -f /etc/config/nodogsplash
     rm -rf /etc/nodogsplash
     echo "NoDogSplash removed."
@@ -92,11 +125,15 @@ fi
 # ── 5. Install OpenNDS if missing ──────────────────────────────────────────────
 echo "Checking OpenNDS..."
 if [ ! -f /etc/init.d/opennds ]; then
-    echo "OpenNDS not found. Installing via opkg..."
-    opkg update
-    if ! opkg install opennds; then
-        echo "Error: failed to install OpenNDS via opkg."
-        echo "Check your internet connection and opkg feeds."
+    if [ -z "$PKG_MGR" ]; then
+        echo "Error: neither apk nor opkg package manager found."
+        exit 1
+    fi
+    echo "OpenNDS not found. Installing via ${PKG_MGR}..."
+    pkg_update
+    if ! pkg_install opennds; then
+        echo "Error: failed to install OpenNDS via ${PKG_MGR}."
+        echo "Check your internet connection and ${PKG_MGR} feeds."
         exit 1
     fi
 fi
